@@ -6,7 +6,30 @@
   </head>
   <body>
     <h1>Scan Result</h1>
-    <p>Received URL: <code>{{ url }}</code></p>
+    <p>Target URL: <code>{{ target_url }}</code></p>
+    <p>Final URL: <code>{{ final_url }}</code></p>
+    <p>Status code: <code>{{ status_code }}</code></p>
+    <h2>Response Headers</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Header</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, value in headers.items() %}
+          <tr>
+            <td><code>{{ name }}</code></td>
+            <td><code>{{ value }}</code></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="2">No headers returned.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
     <p><a href="{{ url_for('index') }}">Scan another URL</a></p>
   </body>
 </html>
