@@ -14,5 +14,5 @@ def index():
 @app.post("/scan")
 def scan():
     """Display the URL submitted through the scan form."""
-    url = request.form["url"]
-    return render_template("result.html", url=url)
+    target_url = request.form["url"]
+    return render_template("result.html", target_url=target_url)
