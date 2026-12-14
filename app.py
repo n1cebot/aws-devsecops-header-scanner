@@ -1,11 +1,18 @@
-"""Flask web application for the security header scanner."""
+"""Flask web application for the Security Header Scanner."""
 
-from flask import Flask
+from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
 
-@app.route("/")
+@app.get("/")
 def index():
-    """Return a placeholder message for the home page."""
-    return "Security header scanner: work in progress."
+    """Render the home page with the scan form."""
+    return render_template("index.html")
+
+
+@app.post("/scan")
+def scan():
+    """Display the URL submitted through the scan form."""
+    url = request.form["url"]
+    return render_template("result.html", url=url)
