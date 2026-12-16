@@ -3,6 +3,8 @@
 import requests
 from flask import Flask, render_template, request
 
+from scoring import count_passed, evaluate_headers
+
 REQUEST_TIMEOUT_SECONDS = 10
 
 app = Flask(__name__)
@@ -16,7 +18,7 @@ def index():
 
 @app.post("/scan")
 def scan():
-    """Fetch the target URL and show the response status and headers."""
+    """Fetch the target URL, evaluate its headers and show results."""
     target_url = request.form["url"]
     # Only the headers are needed, so the body is never downloaded.
     with requests.get(
@@ -25,10 +27,16 @@ def scan():
         status_code = response.status_code
         final_url = response.url
         headers = response.headers
+
+    results = evaluate_headers(headers)
+    passed_count = count_passed(results)
+
     return render_template(
         "result.html",
         target_url=target_url,
         final_url=final_url,
         status_code=status_code,
+        passed_count=passed_count,
+        results=results,
         headers=headers,
     )
