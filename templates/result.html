@@ -6,30 +6,60 @@
   </head>
   <body>
     <h1>Scan Result</h1>
-    <p>Target URL: <code>{{ target_url }}</code></p>
-    <p>Final URL: <code>{{ final_url }}</code></p>
-    <p>Status code: <code>{{ status_code }}</code></p>
-    <h2>Response Headers</h2>
+    <dl>
+      <dt>Target URL</dt>
+      <dd><code>{{ target_url }}</code></dd>
+      <dt>Final URL</dt>
+      <dd><code>{{ final_url }}</code></dd>
+      <dt>Status code</dt>
+      <dd><code>{{ status_code }}</code></dd>
+    </dl>
+
+    <h2>Header Checks</h2>
+    <p>{{ passed_count }}/{{ results|length }} checks passed.</p>
     <table>
       <thead>
         <tr>
-          <th>Header</th>
-          <th>Value</th>
+          <th>Check</th>
+          <th>Result</th>
+          <th>Details</th>
         </tr>
       </thead>
       <tbody>
-        {% for name, value in headers.items() %}
+        {% for result in results %}
           <tr>
-            <td><code>{{ name }}</code></td>
-            <td><code>{{ value }}</code></td>
-          </tr>
-        {% else %}
-          <tr>
-            <td colspan="2">No headers returned.</td>
+            <td>{{ result.name }}</td>
+            <td>{% if result.passed %}Pass{% else %}Fail{% endif %}</td>
+            <td>{{ result.message }}</td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
+
+    <details>
+      <summary>Raw Response Headers</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Header</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, value in headers.items() %}
+            <tr>
+              <td><code>{{ name }}</code></td>
+              <td><code>{{ value }}</code></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="2">No headers returned.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+
     <p><a href="{{ url_for('index') }}">Scan another URL</a></p>
   </body>
 </html>
