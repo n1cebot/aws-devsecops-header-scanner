@@ -16,6 +16,27 @@ CREATE TABLE IF NOT EXISTS scans (
 ) STRICT;
 """
 
+INSERT_SCAN_SQL = """
+INSERT INTO scans (
+    scanned_at,
+    target_url,
+    final_url,
+    status_code,
+    passed_count,
+    check_count,
+    failed_checks
+)
+VALUES (
+    :scanned_at,
+    :target_url,
+    :final_url,
+    :status_code,
+    :passed_count,
+    :check_count,
+    :failed_checks
+);
+"""
+
 
 def create_scans_table(database_path):
     """Create the scans table if it does not exist yet.
@@ -29,3 +50,34 @@ def create_scans_table(database_path):
         conn,
     ):
         conn.execute(CREATE_SCANS_TABLE_SQL)
+
+
+def save_scan(
+    database_path,
+    scanned_at,
+    target_url,
+    final_url,
+    status_code,
+    passed_count,
+    check_count,
+    failed_check_names,
+):
+    """Save one scan as a new row in the scans table.
+
+    scanned_at must be an aware datetime in UTC. Failed check
+    names are joined with ", " (an empty string if all passed).
+    """
+    row = {
+        "scanned_at": scanned_at.isoformat(timespec="seconds"),
+        "target_url": target_url,
+        "final_url": final_url,
+        "status_code": status_code,
+        "passed_count": passed_count,
+        "check_count": check_count,
+        "failed_checks": ", ".join(failed_check_names),
+    }
+    with (
+        closing(sqlite3.connect(database_path, autocommit=False)) as conn,
+        conn,
+    ):
+        conn.execute(INSERT_SCAN_SQL, row)

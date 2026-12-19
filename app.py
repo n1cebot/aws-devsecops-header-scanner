@@ -1,10 +1,12 @@
 """Flask web application for the Security Header Scanner."""
 
+from datetime import UTC, datetime
+
 import requests
 from flask import Flask, render_template, request
 
 from scoring import count_passed, evaluate_headers
-from storage import create_scans_table
+from storage import create_scans_table, save_scan
 
 DATABASE_PATH = "scanner.db"
 REQUEST_TIMEOUT_SECONDS = 10
@@ -21,8 +23,9 @@ def index():
 
 @app.post("/scan")
 def scan():
-    """Fetch the target URL, evaluate its headers and show results."""
+    """Scan the target URL, save the result and show it."""
     target_url = request.form["url"]
+    scanned_at = datetime.now(UTC)
     # Only the headers are needed, so the body is never downloaded.
     with requests.get(
         target_url, stream=True, timeout=REQUEST_TIMEOUT_SECONDS
@@ -33,6 +36,21 @@ def scan():
 
     results = evaluate_headers(headers)
     passed_count = count_passed(results)
+    check_count = len(results)
+    failed_check_names = [
+        result.name for result in results if not result.passed
+    ]
+
+    save_scan(
+        database_path=DATABASE_PATH,
+        scanned_at=scanned_at,
+        target_url=target_url,
+        final_url=final_url,
+        status_code=status_code,
+        passed_count=passed_count,
+        check_count=check_count,
+        failed_check_names=failed_check_names,
+    )
 
     return render_template(
         "result.html",
