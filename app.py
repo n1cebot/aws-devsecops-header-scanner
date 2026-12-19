@@ -4,10 +4,13 @@ import requests
 from flask import Flask, render_template, request
 
 from scoring import count_passed, evaluate_headers
+from storage import create_scans_table
 
+DATABASE_PATH = "scanner.db"
 REQUEST_TIMEOUT_SECONDS = 10
 
 app = Flask(__name__)
+create_scans_table(DATABASE_PATH)
 
 
 @app.get("/")
