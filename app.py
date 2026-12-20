@@ -59,6 +59,7 @@ def scan():
         final_url=final_url,
         status_code=status_code,
         passed_count=passed_count,
+        check_count=check_count,
         results=results,
         headers=headers,
     )
