@@ -2,6 +2,7 @@
 
 import sqlite3
 from contextlib import closing
+from datetime import datetime
 
 CREATE_SCANS_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS scans (
@@ -35,6 +36,20 @@ VALUES (
     :check_count,
     :failed_checks
 );
+"""
+
+SELECT_RECENT_SCANS_SQL = """
+SELECT
+    scanned_at,
+    target_url,
+    final_url,
+    status_code,
+    passed_count,
+    check_count,
+    failed_checks
+FROM scans
+ORDER BY id DESC
+LIMIT :limit;
 """
 
 
@@ -81,3 +96,22 @@ def save_scan(
         conn,
     ):
         conn.execute(INSERT_SCAN_SQL, row)
+
+
+def list_recent_scans(database_path, limit):
+    """Return the most recent scans, newest first.
+
+    Each scan is a dict keyed by column name. scanned_at is an
+    aware datetime in UTC. At most limit scans are returned.
+    """
+    with closing(sqlite3.connect(database_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            SELECT_RECENT_SCANS_SQL, {"limit": limit}
+        ).fetchall()
+    scans = []
+    for row in rows:
+        scan = dict(row)
+        scan["scanned_at"] = datetime.fromisoformat(scan["scanned_at"])
+        scans.append(scan)
+    return scans

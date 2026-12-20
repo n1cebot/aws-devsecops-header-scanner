@@ -6,9 +6,10 @@ import requests
 from flask import Flask, render_template, request
 
 from scoring import count_passed, evaluate_headers
-from storage import create_scans_table, save_scan
+from storage import create_scans_table, list_recent_scans, save_scan
 
 DATABASE_PATH = "scanner.db"
+HISTORY_SCAN_LIMIT = 50
 REQUEST_TIMEOUT_SECONDS = 10
 
 app = Flask(__name__)
@@ -61,3 +62,10 @@ def scan():
         results=results,
         headers=headers,
     )
+
+
+@app.get("/history")
+def history():
+    """Render the history page with the most recent scans."""
+    scans = list_recent_scans(DATABASE_PATH, HISTORY_SCAN_LIMIT)
+    return render_template("history.html", scans=scans)

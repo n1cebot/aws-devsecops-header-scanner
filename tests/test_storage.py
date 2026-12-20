@@ -2,9 +2,9 @@
 
 import sqlite3
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from storage import create_scans_table, save_scan
+from storage import create_scans_table, list_recent_scans, save_scan
 
 EXAMPLE_SCANNED_AT = datetime(2026, 12, 19, 19, 15, 30, tzinfo=UTC)
 
@@ -109,3 +109,39 @@ def test_save_scan_adds_new_row_each_time(tmp_path):
     save_example_scan(database_path)
     save_example_scan(database_path)
     assert len(fetch_scans(database_path)) == 2
+
+
+def test_list_recent_scans_returns_empty_list_without_scans(tmp_path):
+    database_path = tmp_path / "scanner.db"
+    create_scans_table(database_path)
+    assert list_recent_scans(database_path, limit=50) == []
+
+
+def test_list_recent_scans_returns_scanned_at_as_datetime(tmp_path):
+    database_path = tmp_path / "scanner.db"
+    create_scans_table(database_path)
+    save_example_scan(database_path)
+    scan = list_recent_scans(database_path, limit=50)[0]
+    assert scan["scanned_at"] == EXAMPLE_SCANNED_AT
+
+
+def test_list_recent_scans_returns_newest_first(tmp_path):
+    database_path = tmp_path / "scanner.db"
+    create_scans_table(database_path)
+    later_scanned_at = EXAMPLE_SCANNED_AT + timedelta(minutes=5)
+    save_example_scan(database_path)
+    save_example_scan(database_path, scanned_at=later_scanned_at)
+    scans = list_recent_scans(database_path, limit=50)
+    assert [scan["scanned_at"] for scan in scans] == [
+        later_scanned_at,
+        EXAMPLE_SCANNED_AT,
+    ]
+
+
+def test_list_recent_scans_returns_at_most_limit_scans(tmp_path):
+    database_path = tmp_path / "scanner.db"
+    create_scans_table(database_path)
+    save_example_scan(database_path)
+    save_example_scan(database_path)
+    save_example_scan(database_path)
+    assert len(list_recent_scans(database_path, limit=2)) == 2
