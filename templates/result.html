@@ -1,65 +1,60 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Scan Result | Security Header Scanner</title>
-  </head>
-  <body>
-    <h1>Scan Result</h1>
-    <dl>
-      <dt>Target URL</dt>
-      <dd><code>{{ target_url }}</code></dd>
-      <dt>Final URL</dt>
-      <dd><code>{{ final_url }}</code></dd>
-      <dt>Status code</dt>
-      <dd><code>{{ status_code }}</code></dd>
-    </dl>
+{% extends "base.html" %}
+{% block title %}Scan Result | {{ super() }}{% endblock %}
+{% block content %}
+  <h1>Scan Result</h1>
+  <dl>
+    <dt>Target URL</dt>
+    <dd><code>{{ target_url }}</code></dd>
+    <dt>Final URL</dt>
+    <dd><code>{{ final_url }}</code></dd>
+    <dt>Status code</dt>
+    <dd><code>{{ status_code }}</code></dd>
+  </dl>
 
-    <h2>Header Checks</h2>
-    <p>{{ passed_count }}/{{ results|length }} checks passed.</p>
+  <h2>Header Checks</h2>
+  <p>{{ passed_count }}/{{ check_count }} checks passed.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Check</th>
+        <th>Result</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for result in results %}
+        <tr>
+          <td>{{ result.name }}</td>
+          <td>{% if result.passed %}Pass{% else %}Fail{% endif %}</td>
+          <td>{{ result.message }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <details>
+    <summary>Raw Response Headers</summary>
     <table>
       <thead>
         <tr>
-          <th>Check</th>
-          <th>Result</th>
-          <th>Details</th>
+          <th>Header</th>
+          <th>Value</th>
         </tr>
       </thead>
       <tbody>
-        {% for result in results %}
+        {% for name, value in headers.items() %}
           <tr>
-            <td>{{ result.name }}</td>
-            <td>{% if result.passed %}Pass{% else %}Fail{% endif %}</td>
-            <td>{{ result.message }}</td>
+            <td><code>{{ name }}</code></td>
+            <td><code>{{ value }}</code></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="2">No headers returned.</td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
+  </details>
 
-    <details>
-      <summary>Raw Response Headers</summary>
-      <table>
-        <thead>
-          <tr>
-            <th>Header</th>
-            <th>Value</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for name, value in headers.items() %}
-            <tr>
-              <td><code>{{ name }}</code></td>
-              <td><code>{{ value }}</code></td>
-            </tr>
-          {% else %}
-            <tr>
-              <td colspan="2">No headers returned.</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </details>
-
-    <p><a href="{{ url_for('index') }}">Scan another URL</a></p>
-  </body>
-</html>
+  <p><a href="{{ url_for('index') }}">Scan another URL</a></p>
+{% endblock %}

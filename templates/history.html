@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Scan History | {{ super() }}{% endblock %}
+{% block content %}
+  <h1>Scan History</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>Scanned at (UTC)</th>
+        <th>Target URL</th>
+        <th>Final URL</th>
+        <th>Status code</th>
+        <th>Score</th>
+        <th>Failed checks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for scan in scans %}
+        <tr>
+          <td>{{ scan.scanned_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+          <td><code>{{ scan.target_url }}</code></td>
+          <td><code>{{ scan.final_url }}</code></td>
+          <td><code>{{ scan.status_code }}</code></td>
+          <td>{{ scan.passed_count }}/{{ scan.check_count }}</td>
+          <td>{{ scan.failed_checks or "None" }}</td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="6">No scans yet.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

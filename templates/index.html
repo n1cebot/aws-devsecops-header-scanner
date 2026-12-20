@@ -1,23 +1,17 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Security Header Scanner</title>
-  </head>
-  <body>
-    <h1>Security Header Scanner</h1>
-    <form action="{{ url_for('scan') }}" method="post">
-      <p>
-        <label for="url">Website URL</label>
-        <input
-          type="url"
-          name="url"
-          id="url"
-          placeholder="https://example.com"
-          required
-        >
-      </p>
-      <p><button type="submit">Scan</button></p>
-    </form>
-  </body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+  <h1>Security Header Scanner</h1>
+  <form action="{{ url_for('scan') }}" method="post">
+    <p>
+      <label for="url">Website URL</label>
+      <input
+        type="url"
+        name="url"
+        id="url"
+        placeholder="https://example.com"
+        required
+      >
+    </p>
+    <p><button type="submit">Scan</button></p>
+  </form>
+{% endblock %}
