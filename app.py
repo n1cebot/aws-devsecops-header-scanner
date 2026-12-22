@@ -7,10 +7,15 @@ from flask import Flask, render_template, request
 
 from scoring import count_passed, evaluate_headers
 from storage import create_scans_table, list_recent_scans, save_scan
+from validation import TargetURLError, validate_target_url
 
 DATABASE_PATH = "scanner.db"
 HISTORY_SCAN_LIMIT = 50
 REQUEST_TIMEOUT_SECONDS = 10
+USER_AGENT = (
+    "SecurityHeaderScanner "
+    "(+https://github.com/n1cebot/aws-devsecops-header-scanner)"
+)
 
 app = Flask(__name__)
 create_scans_table(DATABASE_PATH)
@@ -22,18 +27,80 @@ def index():
     return render_template("index.html")
 
 
+def render_scan_error(target_url, error_message, http_status):
+    """Render the scan error page with the given HTTP status."""
+    return render_template(
+        "scan_error.html", target_url=target_url, error_message=error_message
+    ), http_status
+
+
 @app.post("/scan")
 def scan():
-    """Scan the target URL, save the result and show it."""
-    target_url = request.form["url"]
+    """Scan the target URL, save the result and show it.
+
+    If the URL is invalid or the request fails, show an error page
+    and save nothing.
+    """
+    submitted_url = request.form["url"]
+    try:
+        target_url = validate_target_url(submitted_url)
+    except TargetURLError as error:
+        app.logger.warning("Rejected target URL %r: %s", submitted_url, error)
+        return render_scan_error(
+            submitted_url, error_message=str(error), http_status=400
+        )
+
     scanned_at = datetime.now(UTC)
-    # Only the headers are needed, so the body is never downloaded.
-    with requests.get(
-        target_url, stream=True, timeout=REQUEST_TIMEOUT_SECONDS
-    ) as response:
-        status_code = response.status_code
-        final_url = response.url
-        headers = response.headers
+
+    # SSLError and ConnectTimeout are subclasses of ConnectionError,
+    # so they must be caught before it.
+    try:
+        # Only the headers are needed, so the body is never downloaded.
+        with requests.get(
+            target_url,
+            headers={"User-Agent": USER_AGENT},
+            stream=True,
+            timeout=REQUEST_TIMEOUT_SECONDS,
+        ) as response:
+            status_code = response.status_code
+            final_url = response.url
+            headers = response.headers
+    except requests.exceptions.Timeout as error:
+        app.logger.warning(
+            "Request to %r failed: %s", target_url, type(error).__name__
+        )
+        return render_scan_error(
+            target_url,
+            error_message="The site took too long to respond.",
+            http_status=504,
+        )
+    except requests.exceptions.SSLError as error:
+        app.logger.warning(
+            "Request to %r failed: %s", target_url, type(error).__name__
+        )
+        return render_scan_error(
+            target_url,
+            error_message="The site's TLS certificate could not be verified.",
+            http_status=502,
+        )
+    except requests.exceptions.ConnectionError as error:
+        app.logger.warning(
+            "Request to %r failed: %s", target_url, type(error).__name__
+        )
+        return render_scan_error(
+            target_url,
+            error_message="Could not connect to the site. Check the URL.",
+            http_status=502,
+        )
+    except requests.exceptions.RequestException as error:
+        app.logger.warning(
+            "Request to %r failed: %s", target_url, type(error).__name__
+        )
+        return render_scan_error(
+            target_url,
+            error_message="The site could not be scanned.",
+            http_status=502,
+        )
 
     results = evaluate_headers(headers)
     passed_count = count_passed(results)

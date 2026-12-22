@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Scan Failed | {{ super() }}{% endblock %}
+{% block content %}
+  <h1>Scan Failed</h1>
+  <dl>
+    <dt>Target URL</dt>
+    <dd><code>{{ target_url }}</code></dd>
+  </dl>
+
+  <p>{{ error_message }}</p>
+
+  <p><a href="{{ url_for('index') }}">Scan another URL</a></p>
+{% endblock %}
