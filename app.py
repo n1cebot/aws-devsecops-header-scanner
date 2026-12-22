@@ -1,5 +1,6 @@
 """Flask web application for the Security Header Scanner."""
 
+import os
 from datetime import UTC, datetime
 
 import requests
@@ -9,7 +10,8 @@ from scoring import count_passed, evaluate_headers
 from storage import create_scans_table, list_recent_scans, save_scan
 from validation import TargetURLError, validate_target_url
 
-DATABASE_PATH = "scanner.db"
+# No default on purpose, so a missing value stops the app at startup.
+DATABASE_PATH = os.environ["DATABASE_PATH"]
 HISTORY_SCAN_LIMIT = 50
 REQUEST_TIMEOUT_SECONDS = 10
 USER_AGENT = (

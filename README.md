@@ -6,11 +6,50 @@ The application itself is intentionally simple. The focus of the project is ever
 
 ## Status
 
-Work in progress. The repository currently contains only the initial project setup, and nothing is deployed yet.
+Work in progress. The Flask application works locally, and nothing is deployed yet.
+
+You enter a URL, and the app sends a GET request to it, reads only the response headers (the body is never downloaded), and shows a score. Every scan that gets a response from the site is saved to a SQLite database, even if the status code is 404 or 503. The history page lists the 50 most recent scans. If the URL is invalid or the request fails, for example because of a timeout or a certificate error, the app shows an error page and saves nothing.
+
+## What it checks
+
+The app checks the final response after redirects. For most headers it only checks that they are present, not their values.
+
+- `Strict-Transport-Security` is set.
+- `Content-Security-Policy` is set. `Content-Security-Policy-Report-Only` on its own doesn't count.
+- The page is protected from clickjacking by `X-Frame-Options` or by `frame-ancestors` in the CSP.
+- `X-Content-Type-Options` is `nosniff`.
+- `Referrer-Policy` is set.
+- `Permissions-Policy` is set.
+- The `Server` header doesn't show a version number like `nginx/1.18.0`.
+- There are no technology headers like `X-Powered-By` or `X-AspNet-Version`.
+
+## Running locally
+
+You need Python 3.14.
+
+```bash
+git clone https://github.com/n1cebot/aws-devsecops-header-scanner.git
+cd aws-devsecops-header-scanner
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+cp .env.example .env
+flask run
+```
+
+Then open http://127.0.0.1:5000.
+
+`.env` sets `DATABASE_PATH`, the path to the SQLite file. It has no default, so the app doesn't start without it. `requirements-dev.txt` also installs pytest and python-dotenv. python-dotenv is what lets `flask run` read `.env`. Without it, you can set the variable yourself, for example `DATABASE_PATH=scanner.db flask run`.
+
+To run the tests:
+
+```bash
+python -m pytest
+```
 
 ## Roadmap
 
-- [ ] Flask application: scan a URL, score its security headers, and store the scan history
+- [x] Flask application: scan a URL, score its security headers, and store the scan history
 - [ ] Docker and Docker Compose (application and PostgreSQL)
 - [ ] GitHub Actions: tests, linting, secret scanning, SAST, SCA, and container image scanning
 - [ ] AWS account security baseline
