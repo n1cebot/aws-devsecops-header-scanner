@@ -12,6 +12,10 @@ from validation import TargetURLError, validate_target_url
 DATABASE_PATH = "scanner.db"
 HISTORY_SCAN_LIMIT = 50
 REQUEST_TIMEOUT_SECONDS = 10
+USER_AGENT = (
+    "SecurityHeaderScanner "
+    "(+https://github.com/n1cebot/aws-devsecops-header-scanner)"
+)
 
 app = Flask(__name__)
 create_scans_table(DATABASE_PATH)
@@ -53,7 +57,10 @@ def scan():
     try:
         # Only the headers are needed, so the body is never downloaded.
         with requests.get(
-            target_url, stream=True, timeout=REQUEST_TIMEOUT_SECONDS
+            target_url,
+            headers={"User-Agent": USER_AGENT},
+            stream=True,
+            timeout=REQUEST_TIMEOUT_SECONDS,
         ) as response:
             status_code = response.status_code
             final_url = response.url
