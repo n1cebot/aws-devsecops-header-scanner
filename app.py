@@ -32,22 +32,68 @@ def render_scan_error(target_url, error_message, http_status):
 
 @app.post("/scan")
 def scan():
-    """Scan the target URL, save the result and show it."""
+    """Scan the target URL, save the result and show it.
+
+    If the URL is invalid or the request fails, show an error page
+    and save nothing.
+    """
     submitted_url = request.form["url"]
     try:
         target_url = validate_target_url(submitted_url)
     except TargetURLError as error:
         app.logger.warning("Rejected target URL %r: %s", submitted_url, error)
-        return render_scan_error(submitted_url, str(error), 400)
+        return render_scan_error(
+            submitted_url, error_message=str(error), http_status=400
+        )
 
     scanned_at = datetime.now(UTC)
-    # Only the headers are needed, so the body is never downloaded.
-    with requests.get(
-        target_url, stream=True, timeout=REQUEST_TIMEOUT_SECONDS
-    ) as response:
-        status_code = response.status_code
-        final_url = response.url
-        headers = response.headers
+
+    # SSLError and ConnectTimeout are subclasses of ConnectionError,
+    # so they must be caught before it.
+    try:
+        # Only the headers are needed, so the body is never downloaded.
+        with requests.get(
+            target_url, stream=True, timeout=REQUEST_TIMEOUT_SECONDS
+        ) as response:
+            status_code = response.status_code
+            final_url = response.url
+            headers = response.headers
+    except requests.exceptions.Timeout as error:
+        app.logger.warning(
+            "Request to %r failed: %s", target_url, type(error).__name__
+        )
+        return render_scan_error(
+            target_url,
+            error_message="The site took too long to respond.",
+            http_status=504,
+        )
+    except requests.exceptions.SSLError as error:
+        app.logger.warning(
+            "Request to %r failed: %s", target_url, type(error).__name__
+        )
+        return render_scan_error(
+            target_url,
+            error_message="The site's TLS certificate could not be verified.",
+            http_status=502,
+        )
+    except requests.exceptions.ConnectionError as error:
+        app.logger.warning(
+            "Request to %r failed: %s", target_url, type(error).__name__
+        )
+        return render_scan_error(
+            target_url,
+            error_message="Could not connect to the site. Check the URL.",
+            http_status=502,
+        )
+    except requests.exceptions.RequestException as error:
+        app.logger.warning(
+            "Request to %r failed: %s", target_url, type(error).__name__
+        )
+        return render_scan_error(
+            target_url,
+            error_message="The site could not be scanned.",
+            http_status=502,
+        )
 
     results = evaluate_headers(headers)
     passed_count = count_passed(results)
