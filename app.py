@@ -7,6 +7,7 @@ from flask import Flask, render_template, request
 
 from scoring import count_passed, evaluate_headers
 from storage import create_scans_table, list_recent_scans, save_scan
+from validation import TargetURLError, validate_target_url
 
 DATABASE_PATH = "scanner.db"
 HISTORY_SCAN_LIMIT = 50
@@ -22,10 +23,23 @@ def index():
     return render_template("index.html")
 
 
+def render_scan_error(target_url, error_message, http_status):
+    """Render the scan error page with the given HTTP status."""
+    return render_template(
+        "scan_error.html", target_url=target_url, error_message=error_message
+    ), http_status
+
+
 @app.post("/scan")
 def scan():
     """Scan the target URL, save the result and show it."""
-    target_url = request.form["url"]
+    submitted_url = request.form["url"]
+    try:
+        target_url = validate_target_url(submitted_url)
+    except TargetURLError as error:
+        app.logger.warning("Rejected target URL %r: %s", submitted_url, error)
+        return render_scan_error(submitted_url, str(error), 400)
+
     scanned_at = datetime.now(UTC)
     # Only the headers are needed, so the body is never downloaded.
     with requests.get(
