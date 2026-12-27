@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
   <h1>Security Header Scanner</h1>
+  <p>Enter a website URL to check its security headers.</p>
+
   <form action="{{ url_for('scan') }}" method="post">
     <p>
       <label for="url">Website URL</label>
