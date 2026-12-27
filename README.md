@@ -23,6 +23,8 @@ The app checks the final response after redirects. For most headers it only chec
 - The `Server` header doesn't show a version number like `nginx/1.18.0`.
 - There are no technology headers like `X-Powered-By` or `X-AspNet-Version`.
 
+The app also sends its own security headers with every response. Scanning `http://127.0.0.1:5000/` gives 6/8. It fails on HSTS, because the app runs over plain HTTP, and on `Server`, because Flask's development server shows its version there.
+
 ## Running locally
 
 You need Python 3.14.
