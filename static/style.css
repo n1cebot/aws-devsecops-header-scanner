@@ -1,0 +1,169 @@
+:root {
+  --dark: #22303f;
+  --blue: #1f6397;
+  --border: #d5dbe1;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.5;
+  color: #222;
+  background: #f4f6f8;
+}
+
+nav {
+  background: var(--dark);
+}
+
+nav ul {
+  display: flex;
+  gap: 25px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 30px;
+  list-style: none;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+nav a[aria-current="page"] {
+  padding-bottom: 3px;
+  border-bottom: 2px solid white;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 1140px;
+  margin: 25px auto;
+  padding: 10px 30px 30px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+a {
+  color: var(--blue);
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 12px;
+}
+
+/* The first paragraph holds the URL field, so it takes the free space. */
+form p:first-child {
+  flex: 1;
+  min-width: 220px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px;
+  font: inherit;
+  border: 1px solid #8d99a5;
+  border-radius: 4px;
+}
+
+button {
+  padding: 9px 25px;
+  font: inherit;
+  color: white;
+  background: var(--blue);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--dark);
+}
+
+dt {
+  font-size: 14px;
+  color: #56616c;
+}
+
+dd {
+  margin: 0 0 10px;
+}
+
+table {
+  width: 100%;
+  background: white;
+  border: 1px solid var(--border);
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  background: #e6ebf0;
+}
+
+/* Long URLs and header values have to wrap inside the table. */
+td {
+  max-width: 250px;
+  overflow-wrap: break-word;
+}
+
+.score {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.pass,
+.fail {
+  font-weight: bold;
+}
+
+.pass {
+  color: #1b7a3d;
+}
+
+.fail {
+  color: #b3261e;
+}
+
+.error {
+  padding: 12px 15px;
+  background: #fbe4e2;
+  border: 1px solid #e3aaa5;
+  border-radius: 4px;
+}
+
+details {
+  margin: 25px 0;
+}
+
+summary {
+  margin-bottom: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+details td:first-child {
+  width: 230px;
+}

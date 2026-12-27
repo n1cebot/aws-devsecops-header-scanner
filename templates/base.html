@@ -2,15 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Security Header Scanner{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   </head>
   <body>
     <nav>
       <ul>
-        <li><a href="{{ url_for('index') }}">New scan</a></li>
-        <li><a href="{{ url_for('history') }}">Scan history</a></li>
+        <li>
+          <a
+            href="{{ url_for('index') }}"
+            {% if request.endpoint == 'index' %}aria-current="page"{% endif %}
+          >New scan</a>
+        </li>
+        <li>
+          <a
+            href="{{ url_for('history') }}"
+            {% if request.endpoint == 'history' %}aria-current="page"{% endif %}
+          >Scan history</a>
+        </li>
       </ul>
     </nav>
-    {% block content %}{% endblock %}
+    <main>
+      {% block content %}{% endblock %}
+    </main>
   </body>
 </html>

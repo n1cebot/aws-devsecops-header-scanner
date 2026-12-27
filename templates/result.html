@@ -12,7 +12,7 @@
   </dl>
 
   <h2>Header Checks</h2>
-  <p>{{ passed_count }}/{{ check_count }} checks passed.</p>
+  <p class="score">{{ passed_count }}/{{ check_count }} checks passed.</p>
   <table>
     <thead>
       <tr>
@@ -25,7 +25,9 @@
       {% for result in results %}
         <tr>
           <td>{{ result.name }}</td>
-          <td>{% if result.passed %}Pass{% else %}Fail{% endif %}</td>
+          <td class="{% if result.passed %}pass{% else %}fail{% endif %}">
+            {% if result.passed %}Pass{% else %}Fail{% endif %}
+          </td>
           <td>{{ result.message }}</td>
         </tr>
       {% endfor %}
