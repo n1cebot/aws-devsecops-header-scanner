@@ -12,8 +12,25 @@ from validation import TargetURLError, validate_target_url
 
 # No default on purpose, so a missing value stops the app at startup.
 DATABASE_PATH = os.environ["DATABASE_PATH"]
+
 HISTORY_SCAN_LIMIT = 50
 REQUEST_TIMEOUT_SECONDS = 10
+
+# HSTS is missing on purpose: browsers ignore it over plain HTTP.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; "
+        "style-src 'self'; "
+        "base-uri 'none'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'"
+    ),
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
+}
+
 USER_AGENT = (
     "SecurityHeaderScanner "
     "(+https://github.com/n1cebot/aws-devsecops-header-scanner)"
@@ -21,6 +38,13 @@ USER_AGENT = (
 
 app = Flask(__name__)
 create_scans_table(DATABASE_PATH)
+
+
+@app.after_request
+def add_security_headers(response):
+    """Add the security headers to every response."""
+    response.headers.update(SECURITY_HEADERS)
+    return response
 
 
 @app.get("/")
