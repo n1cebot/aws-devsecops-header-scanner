@@ -53,12 +53,12 @@ python -m pytest
 
 ```bash
 docker build -t header-scanner:dev .
-docker run -d --name header-scanner -p 127.0.0.1:8080:8080 -e DATABASE_PATH=scanner.db header-scanner:dev
+docker run -d --name header-scanner -p 127.0.0.1:8080:8080 -e DATABASE_PATH=/data/scanner.db header-scanner:dev
 ```
 
 Then open http://127.0.0.1:8080.
 
-The container runs the app with gunicorn instead of Flask's development server.
+The container runs the app with gunicorn instead of Flask's development server. The app runs as a non-root user, which can't write to `/app`, so the database is stored in `/data`.
 
 The port is published only on `127.0.0.1`, because the app doesn't block requests to internal addresses, so other devices on the network shouldn't be able to use it. The database is inside the container, so removing the container also deletes the scan history.
 
