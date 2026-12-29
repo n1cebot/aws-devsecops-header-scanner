@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!app.py
+!scoring.py
+!storage.py
+!validation.py
+!static/
+!templates/
