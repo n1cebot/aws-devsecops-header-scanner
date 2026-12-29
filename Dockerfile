@@ -5,8 +5,8 @@ COPY requirements.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY app.py scoring.py storage.py validation.py ./
-COPY templates/ ./templates/
 COPY static/ ./static/
+COPY templates/ ./templates/
 
 EXPOSE 8080
 CMD ["gunicorn", \
