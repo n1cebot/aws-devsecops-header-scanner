@@ -23,7 +23,7 @@ The app checks the final response after redirects. For most headers it only chec
 - The `Server` header doesn't show a version number like `nginx/1.18.0`.
 - There are no technology headers like `X-Powered-By` or `X-AspNet-Version`.
 
-The app also sends its own security headers with every response. Scanning `http://127.0.0.1:5000/` gives 6/8. It fails on HSTS, because the app runs over plain HTTP, and on `Server`, because Flask's development server shows its version there.
+The app also sends its own security headers with every response. In Docker, scanning `http://127.0.0.1:8080/` gives 7/8. It fails only on HSTS, because the app runs over plain HTTP.
 
 ## Running locally
 
@@ -53,10 +53,12 @@ python -m pytest
 
 ```bash
 docker build -t header-scanner:dev .
-docker run -d --name header-scanner -p 127.0.0.1:5000:5000 -e DATABASE_PATH=scanner.db header-scanner:dev
+docker run -d --name header-scanner -p 127.0.0.1:8080:8080 -e DATABASE_PATH=scanner.db header-scanner:dev
 ```
 
-Then open http://127.0.0.1:5000.
+Then open http://127.0.0.1:8080.
+
+The container runs the app with gunicorn instead of Flask's development server.
 
 The port is published only on `127.0.0.1`, because the app doesn't block requests to internal addresses, so other devices on the network shouldn't be able to use it. The database is inside the container, so removing the container also deletes the scan history.
 
