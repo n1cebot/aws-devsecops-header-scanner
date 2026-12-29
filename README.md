@@ -6,7 +6,7 @@ The application itself is intentionally simple. The focus of the project is ever
 
 ## Status
 
-Work in progress. The Flask application works locally, and nothing is deployed yet.
+Work in progress. The Flask application works locally, also in a Docker container, and nothing is deployed yet.
 
 You enter a URL, and the app sends a GET request to it, reads only the response headers (the body is never downloaded), and shows a score. Every scan that gets a response from the site is saved to a SQLite database, even if the status code is 404 or 503. The history page lists the 50 most recent scans. If the URL is invalid or the request fails, for example because of a timeout or a certificate error, the app shows an error page and saves nothing.
 
@@ -48,6 +48,17 @@ To run the tests:
 ```bash
 python -m pytest
 ```
+
+## Running in Docker
+
+```bash
+docker build -t header-scanner:dev .
+docker run -d --name header-scanner -p 127.0.0.1:5000:5000 -e DATABASE_PATH=scanner.db header-scanner:dev
+```
+
+Then open http://127.0.0.1:5000.
+
+The port is published only on `127.0.0.1`, because the app doesn't block requests to internal addresses, so other devices on the network shouldn't be able to use it. The database is inside the container, so removing the container also deletes the scan history.
 
 ## Roadmap
 
